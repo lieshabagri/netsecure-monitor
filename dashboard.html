@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard — NetSecure</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fff0f3; color: #3a0015; font-family: 'Segoe UI', sans-serif; }
+    .navbar { background: #fff; border-bottom: 1px solid #ffc0cb; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(232,0,61,0.08); }
+    .brand { font-size: 20px; font-weight: 700; background: linear-gradient(90deg, #e8003d, #ff6b8a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-links a { color: #c06070; text-decoration: none; margin-left: 8px; padding: 6px 14px; border-radius: 8px; font-size: 14px; border: 1px solid transparent; transition: all 0.2s; }
+    .nav-links a:hover { background: #fff0f3; color: #e8003d; }
+    .nav-links a.active { background: rgba(232,0,61,0.08); color: #e8003d; border-color: rgba(232,0,61,0.3); }
+    .nav-links a.danger { color: #e8003d; border-color: rgba(232,0,61,0.3); }
+    .nav-links a.danger:hover { background: rgba(232,0,61,0.08); }
+    .main { padding: 24px; }
+    .page-title { font-size: 22px; font-weight: 600; color: #3a0015; margin-bottom: 4px; }
+    .page-sub { color: #c06070; font-size: 14px; margin-bottom: 24px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #fff; border: 1px solid #ffc0cb; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(232,0,61,0.07); }
+    .stat-label { font-size: 12px; color: #c06070; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .stat-value { font-size: 32px; font-weight: 700; }
+    .stat-sub { font-size: 12px; margin-top: 4px; color: #ff6b8a; }
+    .row-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+    .card { background: #fff; border: 1px solid #ffc0cb; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(232,0,61,0.07); }
+    .card-title { font-size: 13px; font-weight: 600; color: #c06070; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+    .action-btn { display: block; width: 100%; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 500; text-align: center; margin-bottom: 10px; cursor: pointer; border: 1px solid; text-decoration: none; transition: all 0.2s; background: transparent; }
+    .btn-red { color: #e8003d; border-color: rgba(232,0,61,0.35); }
+    .btn-red:hover { background: rgba(232,0,61,0.07); }
+    .btn-pink { color: #d4006a; border-color: rgba(212,0,106,0.35); }
+    .btn-pink:hover { background: rgba(212,0,106,0.07); }
+    .btn-light { color: #ff6b8a; border-color: rgba(255,107,138,0.35); }
+    .btn-light:hover { background: rgba(255,107,138,0.07); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">⚡ NetSecure</div>
+    <div class="nav-links">
+      <a href="/" class="active">Dashboard</a>
+      <a href="/logs">Logs</a>
+      <a href="/security">Security</a>
+      <a href="/admin">Admin</a>
+      <a href="/logout" class="danger">Logout</a>
+    </div>
+  </nav>
+  <div class="main">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub">Live network monitoring overview</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-value" style="color:#e8003d" id="total-req">—</div>
+        <div class="stat-sub">↑ Live data</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Errors</div>
+        <div class="stat-value" style="color:#c0003a" id="error-count">—</div>
+        <div class="stat-sub" style="color:#e8003d">↑ 400+ status</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Server Status</div>
+        <div class="stat-value" style="color:#d4006a; font-size:22px; margin-top:6px">Online ✓</div>
+        <div class="stat-sub">Running</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Top Threat IP</div>
+        <div style="font-size:15px; font-weight:600; color:#e8003d; margin-top:8px" id="top-ip">—</div>
+        <div class="stat-sub" style="color:#e8003d">Highest requests</div>
+      </div>
+    </div>
+    <div class="row-grid">
+      <div class="card">
+        <div class="card-title">Top IPs by Requests</div>
+        <canvas id="ipChart" height="200" role="img" aria-label="Bar chart of top IPs">IP data.</canvas>
+      </div>
+      <div class="card">
+        <div class="card-title">Quick Actions</div>
+        <button class="action-btn btn-red" onclick="parseLogs()">🔄 Parse Logs</button>
+        <a href="/logs" class="action-btn btn-pink">📋 View All Logs</a>
+        <a href="/security" class="action-btn btn-red">🛡️ Security Check</a>
+        <a href="/admin" class="action-btn btn-light">⚙️ Admin Panel</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    let chart;
+    function loadStats() {
+      fetch('/api/stats').then(r => r.json()).then(data => {
+        document.getElementById('total-req').textContent = data.total_requests;
+        document.getElementById('error-count').textContent = data.error_count;
+        if(data.top_ips.length > 0) document.getElementById('top-ip').textContent = data.top_ips[0].ip;
+        const labels = data.top_ips.map(x => x.ip);
+        const counts = data.top_ips.map(x => x.count);
+        if(chart) chart.destroy();
+        chart = new Chart(document.getElementById('ipChart'), {
+          type: 'bar',
+          data: { labels, datasets: [{ label: 'Requests', data: counts, backgroundColor: ['#e8003d','#ff6b8a','#ffb3c1','#d4006a','#ffd6e0'], borderRadius: 6 }] },
+          options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#c06070' }, grid: { color: '#ffe0e6' } }, y: { ticks: { color: '#c06070' }, grid: { color: '#ffe0e6' } } } }
+        });
+      });
+    }
+    function parseLogs() {
+      fetch('/api/parse-logs').then(r => r.json()).then(d => { alert('Parsed: ' + d.length + ' entries!'); loadStats(); });
+    }
+    loadStats();
+  </script>
+</body>
+</html>

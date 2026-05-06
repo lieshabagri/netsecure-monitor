@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Security — NetSecure</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fff0f3; color: #3a0015; font-family: 'Segoe UI', sans-serif; }
+    .navbar { background: #fff; border-bottom: 1px solid #ffc0cb; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(232,0,61,0.08); }
+    .brand { font-size: 20px; font-weight: 700; background: linear-gradient(90deg, #e8003d, #ff6b8a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-links a { color: #c06070; text-decoration: none; margin-left: 8px; padding: 6px 14px; border-radius: 8px; font-size: 14px; border: 1px solid transparent; transition: all 0.2s; }
+    .nav-links a:hover { background: #fff0f3; color: #e8003d; }
+    .nav-links a.active { background: rgba(232,0,61,0.08); color: #e8003d; border-color: rgba(232,0,61,0.3); }
+    .nav-links a.danger { color: #e8003d; border-color: rgba(232,0,61,0.3); }
+    .main { padding: 24px; }
+    .page-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+    .page-sub { color: #c06070; font-size: 14px; margin-bottom: 24px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #fff; border: 1px solid #ffc0cb; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(232,0,61,0.07); }
+    .stat-label { font-size: 12px; color: #c06070; text-transform: uppercase; margin-bottom: 8px; }
+    .stat-value { font-size: 36px; font-weight: 700; }
+    .card { background: #fff; border: 1px solid #ffc0cb; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(232,0,61,0.07); }
+    .card-title { font-size: 13px; font-weight: 600; color: #c06070; text-transform: uppercase; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { color: #c06070; font-weight: 500; padding: 10px 14px; text-align: left; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #ffc0cb; }
+    td { padding: 10px 14px; border-bottom: 1px solid #ffe8ec; }
+    tr:hover td { background: #fff5f7; }
+    .badge-high { background: #ffe0e6; color: #e8003d; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-med { background: #ffd6e0; color: #c0003a; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">⚡ NetSecure</div>
+    <div class="nav-links">
+      <a href="/">Dashboard</a>
+      <a href="/logs">Logs</a>
+      <a href="/security" class="active">Security</a>
+      <a href="/admin">Admin</a>
+      <a href="/logout" class="danger">Logout</a>
+    </div>
+  </nav>
+  <div class="main">
+    <div class="page-title">Security Monitor</div>
+    <div class="page-sub">Suspicious IP detection and threat analysis</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Suspicious IPs</div>
+        <div class="stat-value" style="color:#e8003d" id="sus-count">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total 404 Errors</div>
+        <div class="stat-value" style="color:#c0003a" id="err-count">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Safe IPs</div>
+        <div class="stat-value" style="color:#d4006a" id="safe-count">—</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚠️ Suspicious IP Activity</div>
+      <table>
+        <thead><tr><th>IP Address</th><th>Total Requests</th><th>404 Errors</th><th>Risk Level</th></tr></thead>
+        <tbody id="security-table"><tr><td colspan="4" style="color:#c06070; text-align:center; padding:20px;">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    fetch('/api/security').then(r => r.json()).then(data => {
+      document.getElementById('sus-count').textContent = data.suspicious.length;
+      document.getElementById('err-count').textContent = data.total_404;
+      document.getElementById('safe-count').textContent = data.safe_count;
+      const tbody = document.getElementById('security-table');
+      tbody.innerHTML = '';
+      data.suspicious.forEach(ip => {
+        const risk = ip.errors >= 3 ? '<span class="badge-high">HIGH</span>' : '<span class="badge-med">MEDIUM</span>';
+        tbody.innerHTML += `<tr><td style="color:#e8003d; font-family:monospace">${ip.ip}</td><td>${ip.total}</td><td>${ip.errors}</td><td>${risk}</td></tr>`;
+      });
+      if(data.suspicious.length === 0) tbody.innerHTML = '<tr><td colspan="4" style="color:#d4006a; text-align:center; padding:20px;">✅ No threats detected!</td></tr>';
+    });
+  </script>
+</body>
+</html>

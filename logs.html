@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Logs — NetSecure</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fff0f3; color: #3a0015; font-family: 'Segoe UI', sans-serif; }
+    .navbar { background: #fff; border-bottom: 1px solid #ffc0cb; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(232,0,61,0.08); }
+    .brand { font-size: 20px; font-weight: 700; background: linear-gradient(90deg, #e8003d, #ff6b8a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-links a { color: #c06070; text-decoration: none; margin-left: 8px; padding: 6px 14px; border-radius: 8px; font-size: 14px; border: 1px solid transparent; transition: all 0.2s; }
+    .nav-links a:hover { background: #fff0f3; color: #e8003d; }
+    .nav-links a.active { background: rgba(232,0,61,0.08); color: #e8003d; border-color: rgba(232,0,61,0.3); }
+    .nav-links a.danger { color: #e8003d; border-color: rgba(232,0,61,0.3); }
+    .main { padding: 24px; }
+    .page-title { font-size: 22px; font-weight: 600; color: #3a0015; margin-bottom: 4px; }
+    .page-sub { color: #c06070; font-size: 14px; margin-bottom: 24px; }
+    .card { background: #fff; border: 1px solid #ffc0cb; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(232,0,61,0.07); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { color: #c06070; font-weight: 500; padding: 10px 14px; text-align: left; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #ffc0cb; }
+    td { padding: 10px 14px; border-bottom: 1px solid #ffe8ec; color: #3a0015; }
+    tr:hover td { background: #fff5f7; }
+    .badge-200 { background: #ffe0e6; color: #c0003a; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-404 { background: #ffd6e0; color: #e8003d; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-500 { background: #ffb3c1; color: #7a0020; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .method { background: #fff0f3; color: #e8003d; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-family: monospace; border: 1px solid #ffc0cb; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">⚡ NetSecure</div>
+    <div class="nav-links">
+      <a href="/">Dashboard</a>
+      <a href="/logs" class="active">Logs</a>
+      <a href="/security">Security</a>
+      <a href="/admin">Admin</a>
+      <a href="/logout" class="danger">Logout</a>
+    </div>
+  </nav>
+  <div class="main">
+    <div class="page-title">Server Logs</div>
+    <div class="page-sub">Recent 100 log entries from access.log</div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>IP Address</th><th>Method</th><th>Path</th><th>Status</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>{{ log.ip }}</td>
+            <td><span class="method">{{ log.method }}</span></td>
+            <td>{{ log.path }}</td>
+            <td>
+              {% if log.status >= 500 %}<span class="badge-500">{{ log.status }}</span>
+              {% elif log.status >= 400 %}<span class="badge-404">{{ log.status }}</span>
+              {% else %}<span class="badge-200">{{ log.status }}</span>{% endif %}
+            </td>
+            <td style="color:#c06070; font-size:12px;">{{ log.timestamp }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
